@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CONTROL DE ASISTENCIA INTERMODAL 16 DE MARZO</title>
+<meta name="theme-color" content="#0b0f19">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#0b0f19;--card:#151c2c;--card2:#1c2540;--accent:#f59e0b;--accent2:#d97706;--success:#10b981;--danger:#ef4444;--text:#e5e7eb;--muted:#6b7280;--border:#1f2937;--info:#3b82f6}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100dvh;width:100vw}
+.font-display{font-family:'Bebas Neue',sans-serif;letter-spacing:0.05em}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.view{display:none;height:calc(100dvh - 140px);overflow-y:auto;padding:16px;padding-bottom:24px}
+.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.card2{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.btn{padding:10px 18px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn:active{transform:scale(0.96)}
+.btn-accent{background:var(--accent);color:#000}.btn-accent:hover{background:var(--accent2)}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#059669}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-info{background:var(--info);color:#fff}.btn-info:hover{background:#2563eb}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.btn-full{width:100%;justify-content:center}
+input,select,textarea{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;width:100%;outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;display:block}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);cursor:pointer;padding:6px 4px;transition:color .2s;flex:1}
+.nav-item.active{color:var(--accent)}
+.nav-item i{font-size:18px}
+.header-bar{background:linear-gradient(135deg,#0b0f19 0%,#151c2c 100%);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px;color:#000;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;font-size:11px;font-weight:700;padding:0 6px}
+.badge-accent{background:var(--accent);color:#000}
+.badge-success{background:var(--success);color:#fff}
+.badge-danger{background:var(--danger);color:#fff}
+.toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;animation:toastIn .3s ease;pointer-events:auto;display:flex;align-items:center;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast-success{background:#065f46;color:#6ee7b7;border:1px solid #10b981}
+.toast-error{background:#7f1d1d;color:#fca5a5;border:1px solid #ef4444}
+.toast-info{background:#1e3a5f;color:#93c5fd;border:1px solid #3b82f6}
+@keyframes toastIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal-content{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:500px;max-height:90dvh;overflow-y:auto;padding:20px}
+.camera-view{position:fixed;inset:0;background:#000;z-index:2000;display:none;flex-direction:column}
+.camera-view.show{display:flex}
+.camera-view video{width:100%;height:100%;object-fit:cover}
+.camera-view canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.camera-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:20px;pointer-events:none}
+.camera-overlay>*{pointer-events:auto}
+.face-guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:220px;height:280px;border:3px dashed var(--accent);border-radius:50%;opacity:.6;pointer-events:none}
+.pulse-ring{animation:pulseRing 2s ease-in-out infinite}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}50%{box-shadow:0 0 0 20px rgba(245,158,11,0)}}
+.voice-modal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+.voice-modal.show{display:flex}
+.mic-pulse{width:100px;height:100px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;animation:micPulse 1.5s ease-in-out infinite}
+@keyframes micPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{transform:scale(1.1);box-shadow:0 0 0 30px rgba(245,158,11,0)}}
+.socio-chip{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;margin:4px;white-space:nowrap}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.stat-number{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;color:var(--accent)}
+.splash{position:fixed;inset:0;background:var(--bg);z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
+.splash.hide{opacity:0;pointer-events:none}
+.loading-bar{width:200px;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.loading-bar div{height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.flash{position:fixed;inset:0;background:#fff;z-index:3000;opacity:0;pointer-events:none;animation:flash .3s}
+@keyframes flash{0%{opacity:.8}100%{opacity:0}}
+.attendance-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;background:var(--card2);border:1px solid var(--border);margin-bottom:6px}
+.tab-group{display:flex;gap:4px;background:var(--card);border-radius:8px;padding:4px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:8px;text-align:center;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--muted)}
+.tab-btn.active{background:var(--accent);color:#000}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state i{font-size:48px;margin-bottom:12px;opacity:.3}
+@media(min-width:768px){.view{max-width:700px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<!-- Pantalla de carga -->
+<div class="splash" id="splash">
+<div style="width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center">
+<i class="fas fa-clipboard-check" style="font-size:36px;color:#000"></i>
+</div>
+<div class="font-display text-2xl text-center" style="color:var(--accent)">INTERMODAL<br>16 DE MARZO</div>
+<div style="font-size:12px;color:var(--muted)">Cargando modelos de reconocimiento facial...</div>
+<div class="loading-bar"><div id="loadBar" style="width:0%"></div></div>
+<div id="loadStatus" style="font-size:11px;color:var(--muted)">Iniciando...</div>
+</div>
+
+<!-- Encabezado -->
+<div class="header-bar" id="headerBar">
+<div class="logo-icon"><i class="fas fa-clipboard-check"></i></div>
+<div style="flex:1;min-width:0">
+<div class="font-display text-lg leading-tight" style="color:var(--accent)">CONTROL DE ASISTENCIA</div>
+<div class="font-display text-sm" style="color:var(--muted)">INTERMODAL 16 DE MARZO</div>
+</div>
+<button class="btn btn-sm btn-outline" onclick="showInstallModal()" title="Instalar App"><i class="fas fa-download"></i></button>
+</div>
+
+<!-- Contenido principal -->
+<div id="mainContent" style="height:calc(100dvh - 60px - 64px);overflow:hidden">
+
+<!-- DASHBOARD -->
+<div class="view active" id="viewDashboard">
+<div style="margin-bottom:16px">
+<h2 class="font-display text-3xl" style="color:var(--accent)">Panel Principal</h2>
+<p style="color:var(--muted);font-size:13px">Resumen de actividad del sistema</p>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+<div class="stat-card"><div class="stat-number" id="statSocios">0</div><div style="font-size:12px;color:var(--muted)">Socios</div></div>
+<div class="stat-card"><div class="stat-number" id="statReuniones">0</div><div style="font-size:12px;color:var(--muted)">Reuniones</div></div>
+<div class="stat-card"><div class="stat-number" style="color:var(--success)" id="statAsistHoy">0</div><div style="font-size:12px;color:var(--muted)">Asist. Hoy</div></div>
+<div class="stat-card"><div class="stat-number" style="color:var(--danger)" id="statFaltas">0</div><div style="font-size:12px;color:var(--muted)">Faltas Total</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<button class="btn btn-accent btn-full" onclick="switchView('registro')"><i class="fas fa-user-plus"></i> Registrar Nuevo Socio</button>
+<button class="btn btn-success btn-full" onclick="switchView('reuniones')"><i class="fas fa-calendar-plus"></i> Programar Reunion</button>
+<button class="btn btn-info btn-full" onclick="switchView('asistencia')"><i class="fas fa-camera"></i> Marcar Asistencia</button>
+</div>
+<div class="card" style="margin-top:16px">
+<div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--accent)"><i class="fas fa-clock"></i> Ultima Reunion Programada</div>
+<div id="dashLastMeeting" style="color:var(--muted);font-size:13px">No hay reuniones programadas</div>
+</div>
+</div>
+
+<!-- REGISTRO DE SOCIOS -->
+<div class="view" id="viewRegistro">
+<h2 class="font-display text-3xl" style="color:var(--accent);margin-bottom:4px">Registro de Socio</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Complete todos los campos y capture una foto</p>
+<form id="formRegistro" onsubmit="return guardarSocio(event)">
+<div class="card">
+<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px"><i class="fas fa-user"></i> DATOS PERSONALES</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label>Nombre</label><input type="text" id="regNombre" required></div>
+<div><label>Apellido</label><input type="text" id="regApellido" required></div>
+<div><label>N° Celular</label><input type="tel" id="regCelular" required></div>
+<div><label>N° Licencia</label><input type="text" id="regLicencia" required></div>
+<div><label>Cumpleanos</label><input type="date" id="regCumple" required></div>
+<div><label>Fecha de Ingreso</label><input type="date" id="regIngreso" required></div>
+</div>
+</div>
+<div class="card">
+<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px"><i class="fas fa-car"></i> DATOS DEL VEHICULO</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label>N° de Socio</label><input type="text" id="regNumSocio" required></div>
+<div><label>Placa</label><input type="text" id="regPlaca" required></div>
+<div><label>Color</label><input type="text" id="regColor" required></div>
+<div><label>Modelo</label><input type="text" id="regModelo" required></div>
+<div><label>Ano de Fabricacion</label><input type="number" id="regAnio" min="1950" max="2030" required></div>
+</div>
+</div>
+<div class="card">
+<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px"><i class="fas fa-camera"></i> FOTO DEL SOCIO</div>
+<div id="photoPreviewArea" style="text-align:center;margin-bottom:12px">
+<div id="photoPlaceholder" style="width:120px;height:120px;border-radius:50%;background:var(--card2);border:2px dashed var(--border);display:inline-flex;align-items:center;justify-content:center;cursor:pointer" onclick="capturePhoto('register')">
+<i class="fas fa-user" style="font-size:36px;color:var(--muted)"></i>
+</div>
+<img id="photoPreview" style="width:120px;height:120px;border-radius:50%;object-fit:cover;display:none;border:3px solid var(--accent)">
+</div>
+<button type="button" class="btn btn-outline btn-full" onclick="capturePhoto('register')"><i class="fas fa-camera"></i> Capturar Foto</button>
+<input type="hidden" id="regFoto" value="">
+</div>
+<div style="display:flex;gap:8px">
+<button type="submit" class="btn btn-accent btn-full"><i class="fas fa-save"></i> Guardar Socio</button>
+</div>
+</form>
+</div>
+
+<!-- REUNIONES -->
+<div class="view" id="viewReuniones">
+<h2 class="font-display text-3xl" style="color:var(--accent);margin-bottom:4px">Reuniones</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Programe y gestione las reuniones</p>
+<div class="card">
+<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px"><i class="fas fa-calendar-plus"></i> PROGRAMAR NUEVA REUNION</div>
+<div style="display:grid;gap:10px">
+<div><label>Fecha</label><input type="date" id="reunFecha" required></div>
+<div><label>Hora</label><input type="time" id="reunHora" required></div>
+<div><label>Titulo / Descripcion</label><input type="text" id="reunTitulo" placeholder="Reunion ordinaria..." required></div>
+<button class="btn btn-accent btn-full" onclick="programarReunion()"><i class="fas fa-calendar-check"></i> Programar Reunion</button>
+</div>
+</div>
+<div id="listaReuniones"></div>
+</div>
+
+<!-- ASISTENCIA -->
+<div class="view" id="viewAsistencia">
+<h2 class="font-display text-3xl" style="color:var(--accent);margin-bottom:4px">Asistencia</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Seleccione una reunion para registrar asistencia</p>
+<div id="asistenciaSelectArea" class="card">
+<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px"><i class="fas fa-hand-pointer"></i> SELECCIONE REUNION</div>
+<select id="selectReunion" onchange="cargarAsistencia()" style="margin-bottom:8px">
+<option value="">-- Seleccione una reunion --</option>
+</select>
+</div>
+<div id="asistenciaContent" style="display:none">
+<div class="card" style="border-color:var(--accent)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+<i class="fas fa-calendar-check" style="color:var(--accent)"></i>
+<span id="asistReunionTitle" style="font-weight:700;font-size:14px"></span>
+</div>
+<div id="asistReunionInfo" style="font-size:12px;color:var(--muted)"></div>
+</div>
+<!-- Botones de asistencia -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+<button class="btn btn-accent btn-full" onclick="asistenciaFacial()" style="font-size:13px"><i class="fas fa-face-smile"></i> Asistencia Facial</button>
+<button class="btn btn-info btn-full" onclick="asistenciaVoz()" style="font-size:13px"><i class="fas fa-microphone"></i> Asistencia Voz</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+<button class="btn btn-success btn-sm btn-full" onclick="verAsistentes()"><i class="fas fa-users"></i> Ver Asistentes</button>
+<button class="btn btn-danger btn-sm btn-full" onclick="borrarAsistenciaTotal()"><i class="fas fa-trash"></i> Borrar Todo</button>
+<button class="btn btn-outline btn-sm btn-full" onclick="exportarAsistenciaXLS()"><i class="fas fa-file-excel"></i> Exportar</button>
+</div>
+<!-- Socios en formato horizontal -->
+<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px"><i class="fas fa-list-check"></i> SOCIOS ASISTENTES</div>
+<div id="chipsAsistencia" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px;min-height:40px"></div>
+<!-- Lista completa -->
+<div id="listaAsistenciaDetallada" style="display:none"></div>
+</div>
+</div>
+
+<!-- SOCIOS -->
+<div class="view" id="viewSocios">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+<div>
+<h2 class="font-display text-3xl" style="color:var(--accent)">Lista de Socios</h2>
+<p style="color:var(--muted);font-size:13px" id="sociosCount">0 registrados</p>
+</div>
+<button class="btn btn-accent btn-sm" onclick="exportarSociosXLS()"><i class="fas fa-file-excel"></i> Exportar XLS</button>
+</div>
+<div style="margin-bottom:12px">
+<input type="text" id="buscarSocio" placeholder="Buscar socio..." oninput="renderSocios()">
+</div>
+<div class="tab-group" style="margin-bottom:12px">
+<div class="tab-btn active" onclick="ordenarSocios('alpha',this)">A - Z</div>
+<div class="tab-btn" onclick="ordenarSocios('socio',this)">N° Socio</div>
+</div>
+<div id="listaSocios"></div>
+</div>
+
+<!-- ANTECEDENTES -->
+<div class="view" id="viewAntecedentes">
+<h2 class="font-display text-3xl" style="color:var(--accent);margin-bottom:4px">Antecedentes</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Registro de faltas, amonestaciones y sanciones</p>
+<div class="card">
+<label>Seleccione Socio</label>
+<select id="selectAntecedente" onchange="cargarAntecedentes()">
+<option value="">-- Seleccione un socio --</option>
+</select>
+</div>
+<div id="antecedentesContent" style="display:none"></div>
+</div>
+
+</div>
+
+<!-- Barra de navegación -->
+<nav style="position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;padding:6px 4px;z-index:100;height:64px">
+<div class="nav-item active" onclick="switchView('dashboard')" data-view="dashboard"><i class="fas fa-home"></i><span>Inicio</span></div>
+<div class="nav-item" onclick="switchView('registro')" data-view="registro"><i class="fas fa-user-plus"></i><span>Registro</span></div>
+<div class="nav-item" onclick="switchView('reuniones')" data-view="reuniones"><i class="fas fa-calendar"></i><span>Reuniones</span></div>
+<div class="nav-item" onclick="switchView('asistencia')" data-view="asistencia"><i class="fas fa-clipboard-check"></i><span>Asistencia</span></div>
+<div class="nav-item" onclick="switchView('socios')" data-view="socios"><i class="fas fa-users"></i><span>Socios</span></div>
+<div class="nav-item" onclick="switchView('antecedentes')" data-view="antecedentes"><i class="fas fa-exclamation-triangle"></i><span>Anteced.</span></div>
+</nav>
+
+<!-- Vista de cámara -->
+<div class="camera-view" id="cameraView">
+<video id="cameraVideo" autoplay playsinline muted></video>
+<canvas id="cameraCanvas"></canvas>
+<div class="face-guide pulse-ring" id="faceGuide"></div>
+<div class="camera-overlay">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="btn btn-sm btn-danger" onclick="closeCamera()"><i class="fas fa-times"></i> Cerrar</button>
+<span id="cameraStatus" style="font-size:12px;color:#fff;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:6px">Preparando camara...</span>
+</div>
+<div style="display:flex;justify-content:center;gap:12px">
+<button class="btn btn-accent" id="btnCapture" onclick="capturarFoto()" style="font-size:16px;padding:14px 28px;border-radius:50px"><i class="fas fa-camera"></i> Capturar</button>
+</div>
+</div>
+</div>
+
+<!-- Modal de voz -->
+<div class="voice-modal" id="voiceModal">
+<div class="mic-pulse"><i class="fas fa-microphone" style="font-size:36px;color:#000"></i></div>
+<div style="font-size:16px;font-weight:700;text-align:center" id="voiceStatus">Escuchando...</div>
+<div style="font-size:13px;color:var(--muted);text-align:center" id="voiceResult"></div>
+<button class="btn btn-danger" onclick="detenerVoz()"><i class="fas fa-stop"></i> Cancelar</button>
+</div>
+
+<!-- Modal genérico -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+<div class="modal-content" id="modalContent"></div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Efecto flash -->
+<div class="flash" id="flashEffect"></div>
+
+<script>
+// ==================== CONFIGURACIÓN ====================
+const MODEL_URL='https://justadudewhohacks.github.io/face-api.js/models';
+let faceModelsLoaded=false;
+let currentCameraMode=null; // 'register' o 'attendance'
+let currentStream=null;
+let socioEditId=null;
+let socioOrden='alpha';
+let reunionSeleccionada=null;
+
+// ==================== BASE DE DATOS (localStorage) ====================
+const DB={
+  getSocios(){return JSON.parse(localStorage.getItem('socios')||'[]')},
+  saveSocios(s){localStorage.setItem('socios',JSON.stringify(s))},
+  getReuniones(){return JSON.parse(localStorage.getItem('reuniones')||'[]')},
+  saveReuniones(r){localStorage.setItem('reuniones',JSON.stringify(r))},
+  addSocio(socio){
+    const socios=this.getSocios();
+    socio.id=Date.now().toString(36)+Math.random().toString(36).substr(2,5);
+    socio.antecedentes={faltas:[],amonestaciones:[],sanciones:[]};
+    socio.fechaRegistro=new Date().toISOString();
+    socios.push(socio);
+    this.saveSocios(socios);
+    return socio;
+  },
+  updateSocio(id,data){
+    const socios=this.getSocios();
+    const idx=socios.findIndex(s=>s.id===id);
+    if(idx>=0){Object.assign(socios[idx],data);this.saveSocios(socios)}
+  },
+  deleteSocio(id){
+    const socios=this.getSocios().filter(s=>s.id!==id);
+    this.saveSocios(socios);
+  },
+  getSocioById(id){return this.getSocios().find(s=>s.id===id)},
+  getSocioByNum(num){return this.getSocios().find(s=>s.numSocio===num)},
+  addReunion(reunion){
+    const reuniones=this.getReuniones();
+    reunion.id=Date.now().toString(36)+Math.random().toString(36).substr(2,5);
+    reunion.asistencia=[];
+    reunion.cerrada=false;
+    reunion.fechaCreacion=new Date().toISOString();
+    reuniones.push(reunion);
+    this.saveReuniones(reuniones);
+    return reunion;
+  },
+  updateReunion(id,data){
+    const reuniones=this.getReuniones();
+    const idx=reuniones.findIndex(r=>r.id===id);
+    if(idx>=0){Object.assign(reuniones[idx],data);this.saveReuniones(reuniones)}
+  },
+  deleteReunion(id){
+    const reuniones=this.getReuniones().filter(r=>r.id!==id);
+    this.saveReuniones(reuniones);
+  },
+  addFalta(socioId,reunionId,fecha){
+    const socios=this.getSocios();
+    const socio=socios.find(s=>s.id===socioId);
+    if(socio){
+      if(!socio.antecedentes)socio.antecedentes={faltas:[],amonestaciones:[],sanciones:[]};
+      if(!socio.antecedentes.faltas)socio.antecedentes.faltas=[];
+      socio.antecedentes.faltas.push({reunionId,fecha,timestamp:new Date().toISOString()});
+      this.saveSocios(socios);
+    }
+  },
+  addAmonestacion(socioId,descripcion){
+    const socios=this.getSocios();
+    const socio=socios.find(s=>s.id===socioId);
+    if(socio){
+      if(!socio.antecedentes)socio.antecedentes={faltas:[],amonestaciones:[],sanciones:[]};
+      if(!socio.antecedentes.amonestaciones)socio.antecedentes.amonestaciones=[];
+      socio.antecedentes.amonestaciones.push({descripcion,fecha:new Date().toISOString()});
+      this.saveSocios(socios);
+    }
+  },
+  addSancion(socioId,descripcion){
+    const socios=this.getSocios();
+    const socio=socios.find(s=>s.id===socioId);
+    if(socio){
+      if(!socio.antecedentes)socio.antecedentes={faltas:[],amonestaciones:[],sanciones:[]};
+      if(!socio.antecedentes.sanciones)socio.antecedentes.sanciones=[];
+      socio.antecedentes.sanciones.push({descripcion,fecha:new Date().toISOString()});
+      this.saveSocios(socios);
+    }
+  }
+};
+
+// ==================== INTERFAZ DE USUARIO ====================
+function switchView(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view'+view.charAt(0).toUpperCase()+view.slice(1)).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.view===view);
+  });
+  // Renderizar la vista correspondiente
+  if(view==='dashboard')renderDashboard();
+  if(view==='reuniones')renderReuniones();
+  if(view==='asistencia')renderAsistenciaSelect();
+  if(view==='socios')renderSocios();
+  if(view==='antecedentes')renderAntecedentesSelect();
+}
+
+function showToast(msg,type='info'){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className='toast toast-'+type;
+  const icons={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle'};
+  t.innerHTML=`<i class="fas ${icons[type]||icons.info}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(-20px)';setTimeout(()=>t.remove(),300)},3000);
+}
+
+function showModal(html){
+  document.getElementById('modalContent').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
+
+function flashEffect(){
+  const f=document.getElementById('flashEffect');
+  f.style.animation='none';f.offsetHeight;f.style.animation='flash .3s';
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard(){
+  const socios=DB.getSocios();
+  const reuniones=DB.getReuniones();
+  const hoy=new Date().toISOString().split('T')[0];
+  let asistHoy=0;let faltasTotal=0;
+  socios.forEach(s=>{
+    if(s.antecedentes&&s.antecedentes.faltas)faltasTotal+=s.antecedentes.faltas.length;
+  });
+  reuniones.forEach(r=>{
+    if(r.fecha===hoy)asistHoy+=r.asistencia.length;
+  });
+  document.getElementById('statSocios').textContent=socios.length;
+  document.getElementById('statReuniones').textContent=reuniones.length;
+  document.getElementById('statAsistHoy').textContent=asistHoy;
+  document.getElementById('statFaltas').textContent=faltasTotal;
+  // Ultima reunión
+  const pendientes=reuniones.filter(r=>!r.cerrada).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  if(pendientes.length>0){
+    const last=pendientes[0];
+    document.getElementById('dashLastMeeting').innerHTML=`
+      <div style="font-weight:600;color:var(--text)">${last.titulo}</div>
+      <div>${formatFecha(last.fecha)} - ${last.hora}</div>
+      <div>Asistentes: ${last.asistencia.length} / ${socios.length}</div>
+    `;
+  }else{
+    document.getElementById('dashLastMeeting').textContent='No hay reuniones pendientes';
+  }
+}
+
+function formatFecha(f){
+  if(!f)return'';
+  const d=new Date(f+'T12:00:00');
+  return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+// ==================== REGISTRO DE SOCIOS ====================
+let fotoBase64='';
+let faceDescriptorData=null;
+
+function capturePhoto(mode){
+  currentCameraMode=mode;
+  openCamera();
+}
+
+async function openCamera(){
+  const cv=document.getElementById('cameraView');
+  const video=document.getElementById('cameraVideo');
+  const status=document.getElementById('cameraStatus');
+  cv.classList.add('show');
+  status.textContent='Preparando camara...';
+  document.getElementById('btnCapture').style.display='inline-flex';
+  try{
+    if(currentStream){currentStream.getTracks().forEach(t=>t.stop())}
+    currentStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false
+    });
+    video.srcObject=currentStream;
+    await video.play();
+    status.textContent='Coloque su rostro en la guia';
+    // Si hay modelos, intentar detección en vivo
+    if(faceModelsLoaded){
+      startLiveDetection();
+    }
+  }catch(e){
+    status.textContent='Error al acceder a la camara: '+e.message;
+    console.error(e);
+  }
+}
+
+let liveDetectInterval=null;
+function startLiveDetection(){
+  if(liveDetectInterval)clearInterval(liveDetectInterval);
+  const video=document.getElementById('cameraVideo');
+  const canvas=document.getElementById('cameraCanvas');
+  const status=document.getElementById('cameraStatus');
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
+  const ctx=canvas.getContext('2d');
+  liveDetectInterval=setInterval(async()=>{
+    if(!faceModelsLoaded)return;
+    try{
+      const detections=await faceapi.detectAllFaces(video,new faceapi.SsdMobilenetv1Options({minConfidence:0.5})).withFaceLandmarks();
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(detections.length>0){
+        const d=detections[0];
+        const box=d.detection.box;
+        // Dibujar landmarks
+        const landmarks=d.landmarks.positions;
+        ctx.fillStyle='#f59e0b';
+        landmarks.forEach(pt=>{
+          ctx.beginPath();ctx.arc(pt.x,pt.y,1.5,0,Math.PI*2);ctx.fill();
+        });
+        // Dibujar caja
+        ctx.strokeStyle='#10b981';ctx.lineWidth=2;
+        ctx.strokeRect(box.x,box.y,box.width,box.height);
+        const conf=Math.round(d.detection.score*100);
+        status.textContent=`Rostro detectado (${conf}% confianza) - ${landmarks.length} puntos de referencia`;
+        status.style.color='#10b981';
+      }else{
+        status.textContent='No se detecta rostro - ajuste posicion';
+        status.style.color='#f59e0b';
+      }
+    }catch(e){}
+  },300);
+}
+
+async function capturarFoto(){
+  const video=document.getElementById('cameraVideo');
+  const canvas=document.createElement('canvas');
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  flashEffect();
+
+  // Obtener foto en base64 (resolución menor para almacenamiento)
+  const thumbCanvas=document.createElement('canvas');
+  thumbCanvas.width=200;thumbCanvas.height=200;
+  const tCtx=thumbCanvas.getContext('2d');
+  // Centrar y recortar
+  const size=Math.min(canvas.width,canvas.height);
+  const sx=(canvas.width-size)/2;const sy=(canvas.height-size)/2;
+  tCtx.drawImage(canvas,sx,sy,size,size,0,0,200,200);
+  fotoBase64=thumbCanvas.toDataURL('image/jpeg',0.7);
+
+  // Intentar reconocimiento facial si los modelos están cargados
+  if(faceModelsLoaded){
+    document.getElementById('cameraStatus').textContent='Procesando rostro...';
+    try{
+      const detection=await faceapi.detectSingleFace(canvas,new faceapi.SsdMobilenetv1Options({minConfidence:0.5})).withFaceLandmarks().withFaceDescriptor();
+      if(detection){
+        faceDescriptorData=Array.from(detection.descriptor);
+        document.getElementById('cameraStatus').textContent=`Rostro procesado: ${detection.landmarks.positions.length} puntos de referencia`;
+      }else{
+        faceDescriptorData=null;
+        document.getElementById('cameraStatus').textContent='No se pudo detectar rostro con precision. Se guardara la foto sin descriptor facial.';
+      }
+    }catch(e){
+      faceDescriptorData=null;
+      console.warn('Error procesando rostro:',e);
+    }
+  }else{
+    faceDescriptorData=null;
+  }
+
+  // Actualizar preview según modo
+  if(currentCameraMode==='register'){
+    document.getElementById('photoPlaceholder').style.display='none';
+    const prev=document.getElementById('photoPreview');
+    prev.src=fotoBase64;prev.style.display='block';
+    document.getElementById('regFoto').value=fotoBase64;
+  }
+
+  setTimeout(()=>closeCamera(),800);
+}
+
+function closeCamera(){
+  if(liveDetectInterval){clearInterval(liveDetectInterval);liveDetectInterval=null}
+  if(currentStream){currentStream.getTracks().forEach(t=>t.stop());currentStream=null}
+  document.getElementById('cameraView').classList.remove('show');
+  const canvas=document.getElementById('cameraCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+}
+
+function guardarSocio(e){
+  e.preventDefault();
+  const socio={
+    nombre:document.getElementById('regNombre').value.trim(),
+    apellido:document.getElementById('regApellido').value.trim(),
+    celular:document.getElementById('regCelular').value.trim(),
+    licencia:document.getElementById('regLicencia').value.trim(),
+    cumple:document.getElementById('regCumple').value,
+    fechaIngreso:document.getElementById('regIngreso').value,
+    numSocio:document.getElementById('regNumSocio').value.trim(),
+    placa:document.getElementById('regPlaca').value.trim(),
+    color:document.getElementById('regColor').value.trim(),
+    modelo:document.getElementById('regModelo').value.trim(),
+    anioFabricacion:document.getElementById('regAnio').value,
+    foto:fotoBase64,
+    faceDescriptor:faceDescriptorData
+  };
+  // Verificar N° de socio único
+  const existente=DB.getSocioByNum(socio.numSocio);
+  if(existente&&(!socioEditId||existente.id!==socioEditId)){
+    showToast('Ya existe un socio con ese N° de Socio','error');return false;
+  }
+  if(socioEditId){
+    DB.updateSocio(socioEditId,socio);
+    showToast('Socio actualizado correctamente','success');
+    socioEditId=null;
+  }else{
+    DB.addSocio(socio);
+    showToast('Socio registrado correctamente','success');
+  }
+  // Limpiar formulario
+  document.getElementById('formRegistro').reset();
+  document.getElementById('photoPlaceholder').style.display='inline-flex';
+  document.getElementById('photoPreview').style.display='none';
+  document.getElementById('regFoto').value='';
+  fotoBase64='';faceDescriptorData=null;
+  return false;
+}
+
+// ==================== REUNIONES ====================
+function programarReunion(){
+  const fecha=document.getElementById('reunFecha').value;
+  const hora=document.getElementById('reunHora').value;
+  const titulo=document.getElementById('reunTitulo').value.trim();
+  if(!fecha||!hora||!titulo){showToast('Complete todos los campos','error');return}
+  DB.addReunion({fecha,hora,titulo});
+  document.getElementById('reunFecha').value='';
+  document.getElementById('reunHora').value='';
+  document.getElementById('reunTitulo').value='';
+  showToast('Reunion programada exitosamente','success');
+  renderReuniones();
+}
+
+function renderReuniones(){
+  const reuniones=DB.getReuniones().sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const container=document.getElementById('listaReuniones');
+  if(reuniones.length===0){
+    container.innerHTML='<div class="empty-state"><i class="fas fa-calendar-xmark"></i><div>No hay reuniones programadas</div></div>';
+    return;
+  }
+  container.innerHTML=reuniones.map(r=>{
+    const nAsist=r.asistencia.length;
+    const nTotal=DB.getSocios().length;
+    const cerrada=r.cerrada;
+    return `<div class="card" style="border-left:4px solid ${cerrada?'var(--danger)':'var(--success)'}">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:700;font-size:15px">${r.titulo}</div>
+          <div style="font-size:12px;color:var(--muted)"><i class="fas fa-calendar"></i> ${formatFecha(r.fecha)} - ${r.hora}</div>
+          <div style="font-size:12px;margin-top:4px">
+            <span class="badge badge-success">${nAsist} asistentes</span>
+            <span class="badge badge-danger">${nTotal-nAsist} faltas</span>
+            ${cerrada?'<span class="badge" style="background:var(--muted)">Cerrada</span>':''}
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          ${!cerrada?`<button class="btn btn-sm btn-accent" onclick="irAsistencia('${r.id}')"><i class="fas fa-clipboard-check"></i></button>`:''}
+          ${!cerrada?`<button class="btn btn-sm btn-danger" onclick="cerrarReunion('${r.id}')"><i class="fas fa-lock"></i></button>`:''}
+          <button class="btn btn-sm btn-outline" onclick="eliminarReunion('${r.id}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function irAsistencia(id){
+  switchView('asistencia');
+  setTimeout(()=>{
+    document.getElementById('selectReunion').value=id;
+    cargarAsistencia();
+  },100);
+}
+
+function cerrarReunion(id){
+  showModal(`
+    <div style="text-align:center;padding:8px">
+      <i class="fas fa-exclamation-triangle" style="font-size:40px;color:var(--accent);margin-bottom:12px"></i>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Cerrar Reunion</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Se marcaran como FALTA los socios que no registraron asistencia. Esta accion no se puede deshacer.</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-full" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-danger btn-full" onclick="confirmarCerrarReunion('${id}')">Confirmar</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmarCerrarReunion(id){
+  const reunion=DB.getReuniones().find(r=>r.id===id);
+  if(!reunion)return;
+  const socios=DB.getSocios();
+  const asistentes=reunion.asistencia.map(a=>a.socioId);
+  // Marcar faltas a los que no asistieron
+  socios.forEach(s=>{
+    if(!asistentes.includes(s.id)){
+      DB.addFalta(s.id,id,reunion.fecha);
+    }
+  });
+  DB.updateReunion(id,{cerrada:true});
+  closeModal();
+  showToast('Reunion cerrada. Faltas registradas automaticamente.','success');
+  renderReuniones();
+}
+
+function eliminarReunion(id){
+  showModal(`
+    <div style="text-align:center;padding:8px">
+      <i class="fas fa-trash" style="font-size:40px;color:var(--danger);margin-bottom:12px"></i>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Eliminar Reunion</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Se eliminara la reunion y todos sus registros de asistencia.</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-full" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-danger btn-full" onclick="confirmarEliminarReunion('${id}')">Eliminar</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmarEliminarReunion(id){
+  DB.deleteReunion(id);
+  closeModal();showToast('Reunion eliminada','info');
+  renderReuniones();
+}
+
+// ==================== ASISTENCIA ====================
+function renderAsistenciaSelect(){
+  const reuniones=DB.getReuniones().filter(r=>!r.cerrada).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const sel=document.getElementById('selectReunion');
+  const currentVal=sel.value;
+  sel.innerHTML='<option value="">-- Seleccione una reunion --</option>'+reuniones.map(r=>
+    `<option value="${r.id}">${formatFecha(r.fecha)} ${r.hora} - ${r.titulo}</option>`
+  ).join('');
+  if(currentVal)sel.value=currentVal;
+  if(sel.value)cargarAsistencia();
+  else{
+    document.getElementById('asistenciaContent').style.display='none';
+  }
+}
+
+function cargarAsistencia(){
+  const id=document.getElementById('selectReunion').value;
+  if(!id){
+    document.getElementById('asistenciaContent').style.display='none';
+    reunionSeleccionada=null;return;
+  }
+  reunionSeleccionada=DB.getReuniones().find(r=>r.id===id);
+  if(!reunionSeleccionada){document.getElementById('asistenciaContent').style.display='none';return}
+  document.getElementById('asistenciaContent').style.display='block';
+  document.getElementById('asistReunionTitle').textContent=reunionSeleccionada.titulo;
+  document.getElementById('asistReunionInfo').textContent=`${formatFecha(reunionSeleccionada.fecha)} - ${reunionSeleccionada.hora}`;
+  renderChipsAsistencia();
+  document.getElementById('listaAsistenciaDetallada').style.display='none';
+}
+
+function renderChipsAsistencia(){
+  if(!reunionSeleccionada)return;
+  const container=document.getElementById('chipsAsistencia');
+  const socios=DB.getSocios();
+  const asistencias=reunionSeleccionada.asistencia||[];
+  if(asistencias.length===0){
+    container.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px">No hay asistentes registrados aun</div>';
+    return;
+  }
+  container.innerHTML=asistencias.map(a=>{
+    const socio=socios.find(s=>s.id===a.socioId);
+    if(!socio)return'';
+    return `<div class="socio-chip">
+      ${socio.foto?`<img src="${socio.foto}" style="width:24px;height:24px;border-radius:50%;object-fit:cover">`:'<i class="fas fa-user" style="color:var(--muted)"></i>'}
+      <span style="font-size:12px;font-weight:600">${socio.nombre} ${socio.apellido}</span>
+      <span class="badge badge-accent" style="font-size:10px">${socio.numSocio}</span>
+      <button onclick="eliminarAsistenciaIndividual('${a.socioId}')" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px;padding:2px"><i class="fas fa-times"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function asistenciaFacial(){
+  if(!reunionSeleccionada){showToast('Seleccione una reunion primero','error');return}
+  currentCameraMode='attendance';
+  openCamera();
+}
+
+function registrarAsistenciaFacial(){
+  // Esta función se llama después de capturar la foto en modo asistencia
+  if(!faceDescriptorData){
+    showToast('No se pudo obtener descriptor facial. Intente de nuevo.','error');return;
+  }
+  const socios=DB.getSocios();
+  let bestMatch=null;let bestDist=Infinity;
+  socios.forEach(s=>{
+    if(s.faceDescriptor&&s.faceDescriptor.length===128){
+      const dist=euclideanDistance(faceDescriptorData,s.faceDescriptor);
+      if(dist<bestDist){bestDist=dist;bestMatch=s}
+    }
+  });
+  if(bestMatch&&bestDist<0.6){
+    // Verificar si ya está registrado
+    const yaExiste=reunionSeleccionada.asistencia.find(a=>a.socioId===bestMatch.id);
+    if(yaExiste){
+      showToast(`${bestMatch.nombre} ${bestMatch.apellido} ya registro asistencia`,'info');return;
+    }
+    reunionSeleccionada.asistencia.push({socioId:bestMatch.id,hora:new Date().toLocaleTimeString('es-ES'),metodo:'facial',confianza:Math.round((1-bestDist)*100)});
+    DB.updateReunion(reunionSeleccionada.id,{asistencia:reunionSeleccionada.asistencia});
+    renderChipsAsistencia();
+    showToast(`Asistencia registrada: ${bestMatch.nombre} ${bestMatch.apellido} (confianza: ${Math.round((1-bestDist)*100)}%)`,'success');
+  }else{
+    showToast('No se encontro coincidencia con ningun socio registrado. Asegurese de estar bien iluminado y centrado.','error');
+  }
+}
+
+function euclideanDistance(a,b){
+  if(!a||!b||a.length!==b.length)return Infinity;
+  let sum=0;
+  for(let i=0;i<a.length;i++){sum+=Math.pow(a[i]-b[i],2)}
+  return Math.sqrt(sum);
+}
+
+// ==================== ASISTENCIA POR VOZ ====================
+let recognition=null;
+let voiceActive=false;
+
+function asistenciaVoz(){
+  if(!reunionSeleccionada){showToast('Seleccione una reunion primero','error');return}
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    showToast('Su navegador no soporta reconocimiento de voz. Use Chrome.','error');return;
+  }
+  document.getElementById('voiceModal').classList.add('show');
+  document.getElementById('voiceStatus').textContent='Preparando...';
+  document.getElementById('voiceResult').textContent='';
+
+  // Hablar "INGRESE SU NUMERO DE SOCIO"
+  if('speechSynthesis' in window){
+    const utter=new SpeechSynthesisUtterance('INGRESE SU NUMERO DE SOCIO');
+    utter.lang='es-ES';utter.rate=0.9;
+    speechSynthesis.speak(utter);
+    utter.onend=()=>{iniciarEscucha()};
+  }else{
+    iniciarEscucha();
+  }
+}
+
+function iniciarEscucha(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SpeechRecognition();
+  recognition.lang='es-ES';recognition.continuous=false;recognition.interimResults=false;
+  voiceActive=true;
+  document.getElementById('voiceStatus').textContent='Escuchando... Diga su numero de socio';
+  recognition.onresult=(event)=>{
+    const transcript=event.results[0][0].transcript.trim();
+    document.getElementById('voiceResult').textContent=`Escuchado: "${transcript}"`;
+    procesarVozSocio(transcript);
+  };
+  recognition.onerror=(event)=>{
+    document.getElementById('voiceStatus').textContent='Error de reconocimiento: '+event.error;
+    if(voiceActive)setTimeout(()=>{try{recognition.start()}catch(e){}},1000);
+  };
+  recognition.onend=()=>{
+    if(voiceActive){try{recognition.start()}catch(e){}}
+  };
+  try{recognition.start()}catch(e){console.error(e)}
+}
+
+function procesarVozSocio(transcript){
+  // Extraer números del texto
+  const numMatch=transcript.replace(/\s/g,'').match(/\d+/);
+  if(!numMatch){
+    document.getElementById('voiceStatus').textContent='No se detecto un numero. Intente de nuevo.';
+    return;
+  }
+  const numStr=numMatch[0];
+  const socio=DB.getSocios().find(s=>{
+    // Coincidencia flexible del número de socio
+    return s.numSocio===numStr||s.numSocio.replace(/\s/g,'')===numStr||numStr.includes(s.numSocio)||s.numSocio.includes(numStr);
+  });
+  if(!socio){
+    document.getElementById('voiceStatus').textContent=`No se encontro socio con N° ${numStr}`;
+    return;
+  }
+  // Verificar si ya registró asistencia
+  const yaExiste=reunionSeleccionada.asistencia.find(a=>a.socioId===socio.id);
+  if(yaExiste){
+    document.getElementById('voiceStatus').textContent=`${socio.nombre} ${socio.apellido} ya registro asistencia`;
+    return;
+  }
+  // Registrar asistencia
+  reunionSeleccionada.asistencia.push({socioId:socio.id,hora:new Date().toLocaleTimeString('es-ES'),metodo:'voz'});
+  DB.updateReunion(reunionSeleccionada.id,{asistencia:reunionSeleccionada.asistencia});
+  renderChipsAsistencia();
+  document.getElementById('voiceStatus').textContent=`Asistencia registrada: ${socio.nombre} ${socio.apellido} (N° ${socio.numSocio})`;
+  showToast(`Asistencia por voz: ${socio.nombre} ${socio.apellido}`,'success');
+  // Hablar confirmación
+  if('speechSynthesis' in window){
+    const u=new SpeechSynthesisUtterance(`Asistencia registrada, ${socio.nombre} ${socio.apellido}`);
+    u.lang='es-ES';speechSynthesis.speak(u);
+  }
+  // Continuar escuchando para el siguiente socio
+  setTimeout(()=>{
+    if(voiceActive){
+      document.getElementById('voiceStatus').textContent='Escuchando... Siguiente socio';
+      document.getElementById('voiceResult').textContent='';
+    }
+  },2000);
+}
+
+function detenerVoz(){
+  voiceActive=false;
+  if(recognition){try{recognition.stop()}catch(e){}}
+  speechSynthesis.cancel();
+  document.getElementById('voiceModal').classList.remove('show');
+}
+
+// ==================== VER ASISTENTES ====================
+function verAsistentes(){
+  if(!reunionSeleccionada)return;
+  const socios=DB.getSocios();
+  const asistencias=reunionSeleccionada.asistencia||[];
+  const asistentes=asistencias.map(a=>{
+    const s=socios.find(so=>so.id===a.socioId);
+    return s?{...s,hora:a.hora,metodo:a.metodo}:null;
+  }).filter(Boolean);
+  const faltantes=socios.filter(s=>!asistencias.find(a=>a.socioId===s.id));
+
+  let html=`<div style="margin-bottom:16px">
+    <div style="display:flex;gap:12px;margin-bottom:16px">
+      <div class="stat-card" style="flex:1"><div class="stat-number" style="color:var(--success);font-size:28px">${asistentes.length}</div><div style="font-size:11px;color:var(--muted)">Asistentes</div></div>
+      <div class="stat-card" style="flex:1"><div class="stat-number" style="color:var(--danger);font-size:28px">${faltantes.length}</div><div style="font-size:11px;color:var(--muted)">Faltantes</div></div>
+    </div>`;
+
+  if(asistentes.length>0){
+    html+=`<div style="font-size:13px;font-weight:700;color:var(--success);margin-bottom:8px"><i class="fas fa-check-circle"></i> ASISTENTES</div>`;
+    asistentes.forEach(s=>{
+      html+=`<div class="attendance-item">
+        ${s.foto?`<img src="${s.foto}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">`:'<div style="width:36px;height:36px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center"><i class="fas fa-user" style="color:var(--muted)"></i></div>'}
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${s.nombre} ${s.apellido}</div><div style="font-size:11px;color:var(--muted)">N° ${s.numSocio} - ${s.hora} - ${s.metodo==='facial'?'<i class="fas fa-face-smile"></i> Facial':'<i class="fas fa-microphone"></i> Voz'}</div></div>
+        <button class="btn btn-sm btn-danger" onclick="eliminarAsistenciaIndividual('${s.id}')"><i class="fas fa-times"></i></button>
+      </div>`;
+    });
+  }
+  if(faltantes.length>0){
+    html+=`<div style="font-size:13px;font-weight:700;color:var(--danger);margin-top:12px;margin-bottom:8px"><i class="fas fa-times-circle"></i> FALTANTES</div>`;
+    faltantes.forEach(s=>{
+      html+=`<div class="attendance-item" style="opacity:.7">
+        ${s.foto?`<img src="${s.foto}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;filter:grayscale(0.5)">`:'<div style="width:36px;height:36px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center"><i class="fas fa-user" style="color:var(--muted)"></i></div>'}
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${s.nombre} ${s.apellido}</div><div style="font-size:11px;color:var(--muted)">N° ${s.numSocio}</div></div>
+        <span style="color:var(--danger);font-size:18px;font-weight:700">X</span>
+      </div>`;
+    });
+  }
+  html+='</div>';
+  document.getElementById('listaAsistenciaDetallada').innerHTML=html;
+  document.getElementById('listaAsistenciaDetallada').style.display='block';
+}
+
+function eliminarAsistenciaIndividual(socioId){
+  if(!reunionSeleccionada)return;
+  reunionSeleccionada.asistencia=reunionSeleccionada.asistencia.filter(a=>a.socioId!==socioId);
+  DB.updateReunion(reunionSeleccionada.id,{asistencia:reunionSeleccionada.asistencia});
+  renderChipsAsistencia();
+  showToast('Registro de asistencia eliminado','info');
+  // Actualizar vista detallada si está visible
+  if(document.getElementById('listaAsistenciaDetallada').style.display!=='none'){
+    verAsistentes();
+  }
+}
+
+function borrarAsistenciaTotal(){
+  if(!reunionSeleccionada)return;
+  showModal(`
+    <div style="text-align:center;padding:8px">
+      <i class="fas fa-trash" style="font-size:40px;color:var(--danger);margin-bottom:12px"></i>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Borrar Toda la Asistencia</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Se eliminaran todos los registros de asistencia de esta reunion.</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-full" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-danger btn-full" onclick="confirmarBorrarAsistencia()">Confirmar</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmarBorrarAsistencia(){
+  reunionSeleccionada.asistencia=[];
+  DB.updateReunion(reunionSeleccionada.id,{asistencia:[]});
+  closeModal();
+  renderChipsAsistencia();
+  document.getElementById('listaAsistenciaDetallada').style.display='none';
+  showToast('Asistencia borrada completamente','info');
+}
+
+// ==================== EXPORTAR ASISTENCIA XLS ====================
+function exportarAsistenciaXLS(){
+  if(!reunionSeleccionada){showToast('Seleccione una reunion','error');return}
+  const socios=DB.getSocios();
+  const asistencias=reunionSeleccionada.asistencia||[];
+  const data=socios.map(s=>{
+    const asist=asistencias.find(a=>a.socioId===s.id);
+    return{
+      'N° Socio':s.numSocio,
+      'Nombre':s.nombre,
+      'Apellido':s.apellido,
+      'Placa':s.placa,
+      'Asistencia':asist?'PRESENT':'FALTA',
+      'Marca':asist?'✓':'X',
+      'Hora':asist?asist.hora:'',
+      'Metodo':asist?(asist.metodo==='facial'?'Reconocimiento Facial':'Comando de Voz'):''
+    };
+  });
+  // Agregar fila de totales
+  const presentes=data.filter(d=>d.Asistencia==='PRESENT').length;
+  const faltas=data.filter(d=>d.Asistencia==='FALTA').length;
+  data.push({'N° Socio':'','Nombre':'','Apellido':'','Placa':'','Asistencia':'TOTALES','Marca':`Presentes: ${presentes} | Faltas: ${faltas}`,'Hora':'','Metodo':''});
+
+  const ws=XLSX.utils.json_to_sheet(data);
+  // Ajustar anchos
+  ws['!cols']=[{wch:10},{wch:15},{wch:15},{wch:10},{wch:12},{wch:25},{wch:10},{wch:20}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Asistencia');
+  const fileName=`Asistencia_${reunionSeleccionada.titulo.replace(/\s+/g,'_')}_${reunionSeleccionada.fecha}.xlsx`;
+  XLSX.writeFile(wb,fileName);
+  showToast('Lista de asistencia exportada a Excel','success');
+}
+
+// ==================== LISTA DE SOCIOS ====================
+function renderSocios(){
+  let socios=DB.getSocios();
+  const busqueda=(document.getElementById('buscarSocio')?.value||'').toLowerCase();
+  if(busqueda){
+    socios=socios.filter(s=>
+      (s.nombre+' '+s.apellido).toLowerCase().includes(busqueda)||
+      s.numSocio.toLowerCase().includes(busqueda)||
+      s.placa.toLowerCase().includes(busqueda)
+    );
+  }
+  if(socioOrden==='alpha'){
+    socios.sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
+  }else{
+    socios.sort((a,b)=>a.numSocio.localeCompare(b.numSocio,undefined,{numeric:true}));
+  }
+  document.getElementById('sociosCount').textContent=`${DB.getSocios().length} registrados`;
+  const container=document.getElementById('listaSocios');
+  if(socios.length===0){
+    container.innerHTML='<div class="empty-state"><i class="fas fa-users-slash"></i><div>No hay socios registrados</div></div>';
+    return;
+  }
+  container.innerHTML=socios.map(s=>{
+    const nFaltas=s.antecedentes?.faltas?.length||0;
+    const nAmon=s.antecedentes?.amonestaciones?.length||0;
+    const nSanc=s.antecedentes?.sanciones?.length||0;
+    return `<div class="card" style="padding:12px">
+      <div style="display:flex;gap:12px;align-items:center">
+        ${s.foto?`<img src="${s.foto}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)">`:'<div style="width:48px;height:48px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;border:2px solid var(--border)"><i class="fas fa-user" style="color:var(--muted)"></i></div>'}
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px">${s.nombre} ${s.apellido}</div>
+          <div style="font-size:12px;color:var(--muted)">N° Socio: ${s.numSocio} | Placa: ${s.placa} | ${s.color} ${s.modelo} ${s.anioFabricacion}</div>
+          <div style="display:flex;gap:4px;margin-top:4px">
+            ${nFaltas>0?`<span class="badge badge-danger">${nFaltas} F</span>`:''}
+            ${nAmon>0?`<span class="badge" style="background:var(--accent);color:#000">${nAmon} A</span>`:''}
+            ${nSanc>0?`<span class="badge" style="background:#7c3aed;color:#fff">${nSanc} S</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-sm btn-outline" onclick="editarSocio('${s.id}')" title="Editar"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="eliminarSocio('${s.id}')" title="Eliminar"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function ordenarSocios(tipo,el){
+  socioOrden=tipo;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderSocios();
+}
+
+function editarSocio(id){
+  const s=DB.getSocioById(id);
+  if(!s)return;
+  socioEditId=id;
+  switchView('registro');
+  setTimeout(()=>{
+    document.getElementById('regNombre').value=s.nombre;
+    document.getElementById('regApellido').value=s.apellido;
+    document.getElementById('regCelular').value=s.celular;
+    document.getElementById('regLicencia').value=s.licencia;
+    document.getElementById('regCumple').value=s.cumple;
+    document.getElementById('regIngreso').value=s.fechaIngreso;
+    document.getElementById('regNumSocio').value=s.numSocio;
+    document.getElementById('regPlaca').value=s.placa;
+    document.getElementById('regColor').value=s.color;
+    document.getElementById('regModelo').value=s.modelo;
+    document.getElementById('regAnio').value=s.anioFabricacion;
+    if(s.foto){
+      fotoBase64=s.foto;
+      faceDescriptorData=s.faceDescriptor;
+      document.getElementById('photoPlaceholder').style.display='none';
+      const prev=document.getElementById('photoPreview');
+      prev.src=s.foto;prev.style.display='block';
+      document.getElementById('regFoto').value=s.foto;
+    }
+  },100);
+}
+
+function eliminarSocio(id){
+  showModal(`
+    <div style="text-align:center;padding:8px">
+      <i class="fas fa-user-slash" style="font-size:40px;color:var(--danger);margin-bottom:12px"></i>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Eliminar Socio</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Se eliminara el socio y todos sus datos permanentemente.</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline btn-full" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-danger btn-full" onclick="confirmarEliminarSocio('${id}')">Eliminar</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmarEliminarSocio(id){
+  DB.deleteSocio(id);
+  closeModal();showToast('Socio eliminado','info');
+  renderSocios();
+}
+
+function exportarSociosXLS(){
+  const socios=DB.getSocios();
+  if(socios.length===0){showToast('No hay socios para exportar','error');return}
+  const data=socios.map(s=>({
+    'N° Socio':s.numSocio,
+    'Nombre':s.nombre,
+    'Apellido':s.apellido,
+    'N° Celular':s.celular,
+    'N° Licencia':s.licencia,
+    'Cumpleanos':s.cumple,
+    'Fecha Ingreso':s.fechaIngreso,
+    'Placa':s.placa,
+    'Color':s.color,
+    'Modelo':s.modelo,
+    'Ano Fabricacion':s.anioFabricacion,
+    'Faltas Reuniones':s.antecedentes?.faltas?.length||0,
+    'Amonestaciones':s.antecedentes?.amonestaciones?.length||0,
+    'Sanciones':s.antecedentes?.sanciones?.length||0
+  }));
+  const ws=XLSX.utils.json_to_sheet(data);
+  ws['!cols']=[{wch:10},{wch:15},{wch:15},{wch:14},{wch:14},{wch:12},{wch:14},{wch:10},{wch:10},{wch:12},{wch:14},{wch:14},{wch:14},{wch:10}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Socios');
+  XLSX.writeFile(wb,'Socios_Intermodal_16_Marzo.xlsx');
+  showToast('Lista de socios exportada a Excel','success');
+}
+
+// ==================== ANTECEDENTES ====================
+function renderAntecedentesSelect(){
+  const socios=DB.getSocios().sort((a,b)=>(a.apellido+a.nombre).localeCompare(b.apellido+b.nombre));
+  const sel=document.getElementById('selectAntecedente');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">-- Seleccione un socio --</option>'+socios.map(s=>
+    `<option value="${s.id}">${s.apellido}, ${s.nombre} - N° ${s.numSocio}</option>`
+  ).join('');
+  if(cur)sel.value=cur;
+  if(sel.value)cargarAntecedentes();
+}
+
+function cargarAntecedentes(){
+  const id=document.getElementById('selectAntecedente').value;
+  const container=document.getElementById('antecedentesContent');
+  if(!id){container.style.display='none';return}
+  const socio=DB.getSocioById(id);
+  if(!socio){container.style.display='none';return}
+  container.style.display='block';
+  const ant=socio.antecedentes||{faltas:[],amonestaciones:[],sanciones:[]};
+  container.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+      <div class="stat-card"><div class="stat-number" style="color:var(--danger);font-size:28px">${ant.faltas?.length||0}</div><div style="font-size:11px;color:var(--muted)">Faltas</div></div>
+      <div class="stat-card"><div class="stat-number" style="color:var(--accent);font-size:28px">${ant.amonestaciones?.length||0}</div><div style="font-size:11px;color:var(--muted)">Amonestaciones</div></div>
+      <div class="stat-card"><div class="stat-number" style="color:#7c3aed;font-size:28px">${ant.sanciones?.length||0}</div><div style="font-size:11px;color:var(--muted)">Sanciones</div></div>
+    </div>
+    <!-- Agregar antecedente -->
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px"><i class="fas fa-plus-circle"></i> AGREGAR ANTECEDENTE</div>
+      <div style="margin-bottom:8px">
+        <label>Tipo</label>
+        <select id="antTipo">
+          <option value="amonestacion">Amonestacion</option>
+          <option value="sancion">Sancion</option>
+        </select>
+      </div>
+      <div style="margin-bottom:8px">
+        <label>Descripcion</label>
+        <input type="text" id="antDescripcion" placeholder="Descripcion del antecedente...">
+      </div>
+      <button class="btn btn-accent btn-sm btn-full" onclick="agregarAntecedente('${socio.id}')"><i class="fas fa-plus"></i> Registrar</button>
+    </div>
+    <!-- Historial de faltas -->
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--danger);margin-bottom:8px"><i class="fas fa-times-circle"></i> FALTAS A REUNIONES (${ant.faltas?.length||0})</div>
+      ${ant.faltas&&ant.faltas.length>0?ant.faltas.map((f,i)=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <div><span style="color:var(--muted)">${formatFecha(f.fecha)}</span> - ${f.reunionId?'Reunion: '+DB.getReuniones().find(r=>r.id===f.reunionId)?.titulo||'Eliminada':'Sin referencia'}</div>
+          <button class="btn btn-sm" style="background:none;border:none;color:var(--danger);padding:2px" onclick="eliminarAntecedente('${socio.id}','faltas',${i})"><i class="fas fa-trash"></i></button>
+        </div>
+      `).join(''):'<div style="font-size:12px;color:var(--muted);padding:8px">Sin faltas registradas</div>'}
+    </div>
+    <!-- Historial de amonestaciones -->
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px"><i class="fas fa-exclamation-circle"></i> AMONESTACIONES (${ant.amonestaciones?.length||0})</div>
+      ${ant.amonestaciones&&ant.amonestaciones.length>0?ant.amonestaciones.map((a,i)=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <div><span style="color:var(--muted)">${new Date(a.fecha).toLocaleDateString('es-ES')}</span> - ${a.descripcion}</div>
+          <button class="btn btn-sm" style="background:none;border:none;color:var(--danger);padding:2px" onclick="eliminarAntecedente('${socio.id}','amonestaciones',${i})"><i class="fas fa-trash"></i></button>
+        </div>
+      `).join(''):'<div style="font-size:12px;color:var(--muted);padding:8px">Sin amonestaciones</div>'}
+    </div>
+    <!-- Historial de sanciones -->
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;color:#7c3aed;margin-bottom:8px"><i class="fas fa-gavel"></i> SANCIONES (${ant.sanciones?.length||0})</div>
+      ${ant.sanciones&&ant.sanciones.length>0?ant.sanciones.map((s,i)=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <div><span style="color:var(--muted)">${new Date(s.fecha).toLocaleDateString('es-ES')}</span> - ${s.descripcion}</div>
+          <button class="btn btn-sm" style="background:none;border:none;color:var(--danger);padding:2px" onclick="eliminarAntecedente('${socio.id}','sanciones',${i})"><i class="fas fa-trash"></i></button>
+        </div>
+      `).join(''):'<div style="font-size:12px;color:var(--muted);padding:8px">Sin sanciones</div>'}
+    </div>
+  `;
+}
+
+function agregarAntecedente(socioId){
+  const tipo=document.getElementById('antTipo').value;
+  const desc=document.getElementById('antDescripcion').value.trim();
+  if(!desc){showToast('Ingrese una descripcion','error');return}
+  if(tipo==='amonestacion'){
+    DB.addAmonestacion(socioId,desc);
+    showToast('Amonestacion registrada','success');
+  }else{
+    DB.addSancion(socioId,desc);
+    showToast('Sancion registrada','success');
+  }
+  cargarAntecedentes();
+}
+
+function eliminarAntecedente(socioId,tipo,indice){
+  const socios=DB.getSocios();
+  const socio=socios.find(s=>s.id===socioId);
+  if(socio&&socio.antecedentes&&socio.antecedentes[tipo]){
+    socio.antecedentes[tipo].splice(indice,1);
+    DB.saveSocios(socios);
+    showToast('Antecedente eliminado','info');
+    cargarAntecedentes();
+  }
+}
+
+// ==================== MODAL DE INSTALACIÓN ====================
+function showInstallModal(){
+  showModal(`
+    <div style="text-align:center;padding:8px">
+      <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px">
+        <i class="fas fa-clipboard-check" style="font-size:28px;color:#000"></i>
+      </div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Instalar Aplicacion</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Puede instalar esta app en su dispositivo para usarla como aplicacion nativa.</p>
+      <div style="text-align:left;margin-bottom:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px">Opcion 1: Instalar desde el navegador (PWA)</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
+          1. Abra esta pagina en Chrome<br>
+          2. Toque el menu (tres puntos) esquina superior derecha<br>
+          3. Seleccione "Instalar aplicacion" o "Agregar a pantalla de inicio"<br>
+          4. La app se instalara como una aplicacion nativa
+        </div>
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px">Opcion 2: Descargar HTML</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
+          Descargue el archivo HTML y abralo en cualquier navegador.
+        </div>
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px">Opcion 3: Crear APK</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
+          1. Suba este archivo a un hosting (GitHub Pages, Netlify)<br>
+          2. Use PWABuilder.com para generar el APK<br>
+          3. O use Apache Cordova/Capacitor para empaquetar
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-accent btn-full" id="btnInstallPWA" onclick="installPWA()"><i class="fas fa-download"></i> Instalar App</button>
+        <button class="btn btn-outline btn-full" onclick="descargarHTML()"><i class="fas fa-file-code"></i> Descargar HTML</button>
+        <button class="btn btn-outline btn-full" onclick="closeModal()">Cerrar</button>
+      </div>
+    </div>
+  `);
+}
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  deferredPrompt=e;
+});
+
+function installPWA(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r=>{
+      if(r.outcome==='accepted')showToast('Aplicacion instalada exitosamente','success');
+      deferredPrompt=null;
+    });
+  }else{
+    showToast('Use el menu del navegador para instalar','info');
+  }
+}
+
+function descargarHTML(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob(['<!DOCTYPE html>\n'+html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='Control_Asistencia_Intermodal.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Archivo descargado','success');
+}
+
+// ==================== CARGA DE MODELOS FACIALES ====================
+async function loadFaceModels(){
+  const bar=document.getElementById('loadBar');
+  const status=document.getElementById('loadStatus');
+  try{
+    status.textContent='Cargando detector de rostros...';bar.style.width='15%';
+    await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+
+    status.textContent='Cargando puntos de referencia (68 puntos)...';bar.style.width='40%';
+    await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+
+    status.textContent='Cargando modelo de reconocimiento (128 dimensiones)...';bar.style.width='70%';
+    await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+    bar.style.width='100%';
+    status.textContent='Modelos cargados correctamente';
+    faceModelsLoaded=true;
+  }catch(e){
+    console.warn('Error cargando modelos faciales:',e);
+    status.textContent='Modelos faciales no disponibles. Funciones basicas operativas.';
+    bar.style.width='100%';
+    bar.querySelector('div')&&(bar.querySelector('div').style.background='var(--danger)');
+    faceModelsLoaded=false;
+  }
+}
+
+// ==================== INICIALIZACIÓN ====================
+async function init(){
+  try{
+    await loadFaceModels();
+  }catch(e){
+    console.warn('Error en carga de modelos:',e);
+  }
+  // Ocultar splash
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(()=>document.getElementById('splash').style.display='none',500);
+  },600);
+  // Renderizar dashboard
+  renderDashboard();
+  // Configurar fecha por defecto en reunión
+  const hoy=new Date().toISOString().split('T')[0];
+  document.getElementById('reunFecha').value=hoy;
+  const ahora=new Date();
+  document.getElementById('reunHora').value=ahora.getHours().toString().padStart(2,'0')+':'+ahora.getMinutes().toString().padStart(2,'0');
+
+  // PWA Manifest
+  registrarManifest();
+}
+
+function registrarManifest(){
+  // Crear icono SVG como data URI
+  const iconSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#f59e0b"/><path d="M160 256l48 48 144-144" stroke="#000" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="100" y="140" width="312" height="232" rx="20" fill="none" stroke="#000" stroke-width="24"/><circle cx="160" cy="200" r="24" fill="#000"/><line x1="220" y1="200" x2="360" y2="200" stroke="#000" stroke-width="20" stroke-linecap="round"/></svg>`;
+  const iconDataUri='data:image/svg+xml;base64,'+btoa(iconSVG);
+
+  const manifest={
+    name:'CONTROL DE ASISTENCIA INTERMODAL 16 DE MARZO',
+    short_name:'INTERMODAL 16',
+    description:'Control de asistencia para socios',
+    start_url:window.location.href,
+    display:'standalone',
+    background_color:'#0b0f19',
+    theme_color:'#0b0f19',
+    orientation:'portrait',
+    icons:[
+      {src:iconDataUri,sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}
+    ]
+  };
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('link');
+  link.rel='manifest';link.href=url;
+  document.head.appendChild(link);
+  // Favicon
+  const fav=document.createElement('link');
+  fav.rel='icon';fav.type='image/svg+xml';fav.href=iconDataUri;
+  document.head.appendChild(fav);
+  // Apple touch icon
+  const apple=document.createElement('link');
+  apple.rel='apple-touch-icon';apple.href=iconDataUri;
+  document.head.appendChild(apple);
+}
+
+// Manejar captura de foto para asistencia
+const originalCapturarFoto=capturarFoto;
+capturarFoto=async function(){
+  const video=document.getElementById('cameraVideo');
+  const canvas=document.createElement('canvas');
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  flashEffect();
+
+  // Obtener foto en base64
+  const thumbCanvas=document.createElement('canvas');
+  thumbCanvas.width=200;thumbCanvas.height=200;
+  const tCtx=thumbCanvas.getContext('2d');
+  const size=Math.min(canvas.width,canvas.height);
+  const sx=(canvas.width-size)/2;const sy=(canvas.height-size)/2;
+  tCtx.drawImage(canvas,sx,sy,size,size,0,0,200,200);
+  fotoBase64=thumbCanvas.toDataURL('image/jpeg',0.7);
+
+  if(faceModelsLoaded){
+    document.getElementById('cameraStatus').textContent='Procesando rostro...';
+    try{
+      const detection=await faceapi.detectSingleFace(canvas,new faceapi.SsdMobilenetv1Options({minConfidence:0.5})).withFaceLandmarks().withFaceDescriptor();
+      if(detection){
+        faceDescriptorData=Array.from(detection.descriptor);
+        document.getElementById('cameraStatus').textContent=`Rostro procesado: ${detection.landmarks.positions.length} puntos de referencia`;
+      }else{
+        faceDescriptorData=null;
+        document.getElementById('cameraStatus').textContent='No se detecto rostro con precision';
+      }
+    }catch(e){
+      faceDescriptorData=null;
+    }
+  }else{
+    faceDescriptorData=null;
+  }
+
+  if(currentCameraMode==='register'){
+    document.getElementById('photoPlaceholder').style.display='none';
+    const prev=document.getElementById('photoPreview');
+    prev.src=fotoBase64;prev.style.display='block';
+    document.getElementById('regFoto').value=fotoBase64;
+  }else if(currentCameraMode==='attendance'){
+    // Procesar reconocimiento facial para asistencia
+    setTimeout(()=>{
+      closeCamera();
+      registrarAsistenciaFacial();
+    },500);
+    return;
+  }
+
+  setTimeout(()=>closeCamera(),800);
+};
+
+// Service Worker para PWA (si es posible)
+if('serviceWorker' in navigator){
+  const swCode=`
+    self.addEventListener('install',e=>{self.skipWaiting()});
+    self.addEventListener('activate',e=>{self.clients.claim()});
+    self.addEventListener('fetch',e=>{
+      e.respondWith(fetch(e.request).catch(()=>new Response('Offline',{status:503})));
+    });
+  `;
+  // Nota: los service workers requieren ser servidos desde el mismo origen
+  // Esto solo funcionará cuando la app esté hospedada en un servidor web
+}
+
+// Iniciar aplicación
+init();
+</script>
+</body>
+</html>
